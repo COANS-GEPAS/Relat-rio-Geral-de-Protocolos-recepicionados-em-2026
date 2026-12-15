@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Dashboard Executivo — Sanções, Ressarcimento ao SUS, Taxa de Saúde, Normas e Comunicações</title>
+
+  <style>
+    /* ============================================================
+       Dashboard executivo — identidade verde
+       Sem dependências externas. Gráficos em CSS puro.
+       ============================================================ */
+    :root {
+      --green-950: #052e1f;
+      --green-900: #0b3d2e;
+      --green-800: #0f5a3a;
+      --green-700: #137a4d;
+      --green-600: #1f9d63;
+      --green-500: #35b878;
+      --green-300: #8fd19e;
+      --green-200: #c7ead4;
+      --green-100: #e8f5ee;
+      --green-50: #f4fbf7;
+
+      --ink: #0f241b;
+      --muted: #5a6f65;
+      --line: #d8eee2;
+      --card: #ffffff;
+      --bg: #f3faf6;
+
+      --shadow-sm: 0 4px 14px rgba(11, 61, 46, 0.06);
+      --shadow-md: 0 12px 30px rgba(11, 61, 46, 0.10);
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+
+      --font: "Segoe UI", "Inter", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(53, 184, 120, 0.12), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(15, 90, 58, 0.08), transparent 30rem),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    /* Cabeçalho */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 44px);
+      color: #fff;
+      background:
+        linear-gradient(135deg, var(--green-950) 0%, var(--green-900) 42%, var(--green-700) 100%);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      right: -120px;
+      top: -160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(143, 209, 158, 0.30), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9df3b4;
+      box-shadow: 0 0 0 4px rgba(157, 243, 180, 0.16);
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      max-width: 980px;
+      font-size: clamp(1.55rem, 3.2vw, 2.65rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 14px 0 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: clamp(0.94rem, 1.4vw, 1.06rem);
+    }
+
+    .hero-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    /* Faixa de indicadores */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      min-height: 132px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--green-500), var(--green-800));
+    }
+
+    .kpi.total {
+      background:
+        linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .kpi.total::before {
+      background: #9df3b4;
+    }
+
+    .kpi-label {
+      display: block;
+      padding-left: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi.total .kpi-label {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .kpi-value {
+      display: block;
+      margin-top: 8px;
+      padding-left: 4px;
+      font-size: clamp(2rem, 4vw, 2.65rem);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--green-800);
+    }
+
+    .kpi.total .kpi-value {
+      color: #fff;
+    }
+
+    .kpi-note {
+      display: block;
+      margin-top: 9px;
+      padding-left: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .kpi.total .kpi-note {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* Seções */
+    .section {
+      margin-top: 22px;
+    }
+
+    .section-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: clamp(1.12rem, 2vw, 1.35rem);
+      letter-spacing: -0.01em;
+      color: var(--green-950);
+    }
+
+    .section-title span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(16px, 2.4vw, 24px);
+    }
+
+    .panel h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: var(--green-950);
+    }
+
+    .panel-subtitle {
+      margin: 0 0 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Donut */
+    .donut-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .donut {
+      position: relative;
+      flex: 0 0 220px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #0b6b3a 0 50.7%,
+        #1f8a57 50.7% 63.0%,
+        #3aa76d 63.0% 68.5%,
+        #6cc58a 68.5% 72.6%,
+        #a5dfb9 72.6% 100%
+      );
+      box-shadow: inset 0 0 0 1px rgba(11, 61, 46, 0.06);
+    }
+
+    .donut::before {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+    }
+
+    .donut-center strong {
+      display: block;
+      font-size: 2.2rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--green-800);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-center span {
+      display: block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .legend {
+      flex: 1 1 220px;
+      display: grid;
+      gap: 10px;
+      min-width: 210px;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--green-50);
+      border: 1px solid rgba(216, 238, 226, 0.75);
+      font-size: 0.84rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-item strong {
+      color: var(--green-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    /* Barras regionais */
+    .region-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bar-row.highlight {
+      padding: 8px 10px;
+      margin: -8px -10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(232, 245, 238, 0.95), rgba(244, 251, 247, 0.4));
+      border: 1px solid rgba(143, 209, 158, 0.45);
+    }
+
+    .bar-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--green-950);
+    }
+
+    .bar-track {
+      height: 13px;
+      border-radius: 999px;
+      background: var(--green-100);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(11, 61, 46, 0.04);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: var(--w);
+      min-width: 6px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green-500), var(--green-700));
+    }
+
+    .bar-row.highlight .bar-fill {
+      background: linear-gradient(90deg, #2f9e63, var(--green-900));
+    }
+
+    .bar-value {
+      min-width: 86px;
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bar-value strong {
+      color: var(--green-900);
+      font-size: 0.86rem;
+    }
+
+    .callout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .callout strong {
+      font-size: 1.7rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .callout span {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .panel-note {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border-left: 3px solid var(--green-500);
+      border-radius: 8px;
+      background: var(--green-50);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Cartões detalhados */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .detail-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--green-600);
+      border-radius: var(--radius-md);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-card:nth-child(1) { border-left-color: #0b6b3a; }
+    .detail-card:nth-child(2) { border-left-color: #1f8a57; }
+    .detail-card:nth-child(3) { border-left-color: #3aa76d; }
+    .detail-card:nth-child(4) { border-left-color: #6cc58a; }
+    .detail-card:nth-child(5) { border-left-color: #a5dfb9; }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .detail-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--green-950);
+    }
+
+    .qty-badge {
+      flex: 0 0 auto;
+      display: inline-grid;
+      place-items: center;
+      min-width: 58px;
+      height: 58px;
+      padding: 6px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--green-900), var(--green-600));
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 8px 18px rgba(15, 90, 58, 0.18);
+    }
+
+    .detail-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--green-100);
+      color: var(--green-800);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .detail-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #2d3f36;
+      line-height: 1.68;
+    }
+
+    .detail-text strong {
+      color: var(--green-900);
+    }
+
+    /* Rodapé */
+    .footer {
+      margin-top: 26px;
+      padding: 18px 4px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    /* Responsividade */
+    @media (max-width: 980px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 20px, 1280px);
+        padding-top: 12px;
+      }
+
+      .hero {
+        border-radius: 18px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi {
+        min-height: 118px;
+        padding: 15px;
+      }
+
+      .kpi-value {
+        font-size: 1.85rem;
+      }
+
+      .donut {
+        flex-basis: 190px;
+        width: 190px;
+        height: 190px;
+        margin: 0 auto;
+      }
+
+      .donut-center strong {
+        font-size: 1.85rem;
+      }
+
+      .bar-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+
+      .bar-value {
+        grid-column: 2;
+        text-align: left;
+        min-width: 0;
+      }
+
+      .callout {
+        align-items: flex-start;
+      }
+
+      .callout strong {
+        font-size: 1.45rem;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-card {
+        padding: 17px;
+      }
+
+      .qty-badge {
+        min-width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+        border-radius: 14px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Cabeçalho -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Painel gerencial
+        </span>
+        <span class="hero-chip">Total geral: 73 registros</span>
+      </div>
+
+      <h1>Dashboard Executivo — Sanções, Ressarcimento ao SUS, Taxa de Saúde, Normas e Comunicações</h1>
+      <p>
+        Visão consolidada da atuação da área de sanções, ressarcimento ao SUS, taxa de saúde,
+        normas e qualificação, além das comunicações gerais protocoladas.
+      </p>
+
+      <div class="hero-meta" aria-label="Resumo do painel">
+        <span class="hero-chip">5 categorias monitoradas</span>
+        <span class="hero-chip">Sancionadores: 37</span>
+        <span class="hero-chip">Comunicações: 20</span>
+        <span class="hero-chip">DF + PE: 54% dos sancionadores</span>
+      </div>
+    </header>
+
+    <!-- Faixa de indicadores-chave -->
+    <section class="section" aria-labelledby="titulo-kpis">
+      <div class="section-title">
+        <h2 id="titulo-kpis">Indicadores-chave</h2>
+        <span>Quantidades por categoria</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi total">
+          <span class="kpi-label">Total geral</span>
+          <strong class="kpi-value">73</strong>
+          <span class="kpi-note">Somatório das 5 categorias</span>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-label">Sancionadores</span>
+          <strong class="kpi-value">37</strong>
+          <span class="kpi-note">NIP / DIFIS</span>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-label">Ressarcimento ao SUS</span>
+          <strong class="kpi-value">09</strong>
+          <span class="kpi-note">DIDES</span>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-label">Taxa de Saúde</span>
+          <strong class="kpi-value">04</strong>
+          <span class="kpi-note">TPS / DIGES</span>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-label">Normas e Qualificação</span>
+          <strong class="kpi-value">03</strong>
+          <span class="kpi-note">Prudencial e IDSS</span>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-label">Comunicações Gerais</span>
+          <strong class="kpi-value">20</strong>
+          <span class="kpi-note">Protocolo</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="section" aria-labelledby="titulo-graficos">
+      <div class="section-title">
+        <h2 id="titulo-graficos">Distribuição e concentração</h2>
+        <span>Gráficos em CSS puro, sem bibliotecas externas</span>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Distribuição por categoria -->
+        <article class="panel">
+          <h3>Distribuição por categoria</h3>
+          <p class="panel-subtitle">Participação de cada categoria no total de 73 registros.</p>
+
+          <div class="donut-layout">
+            <div
+              class="donut"
+              role="img"
+              aria-label="Gráfico de rosca: Sancionadores 37 registros, 50,7%; Ressarcimento ao SUS 9 registros, 12,3%; Taxa de Saúde 4 registros, 5,5%; Normas e Qualificação 3 registros, 4,1%; Comunicações Gerais 20 registros, 27,4%."
+            >
+              <div class="donut-center">
+                <strong>73</strong>
+                <span>Total</span>
+              </div>
+            </div>
+
+            <div class="legend" aria-label="Legenda da distribuição por categoria">
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#0b6b3a" aria-hidden="true"></span>
+                <span>Sancionadores (NIP / DIFIS)<small>50,7% do total</small></span>
+                <strong>37</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#1f8a57" aria-hidden="true"></span>
+                <span>Ressarcimento ao SUS (DIDES)<small>12,3% do total</small></span>
+                <strong>09</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#3aa76d" aria-hidden="true"></span>
+                <span>Taxa de Saúde (TPS / DIGES)<small>5,5% do total</small></span>
+                <strong>04</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#6cc58a" aria-hidden="true"></span>
+                <span>Normas e Qualificação<small>4,1% do total</small></span>
+                <strong>03</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#a5dfb9" aria-hidden="true"></span>
+                <span>Comunicações Gerais (Protocolo)<small>27,4% do total</small></span>
+                <strong>20</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concentração regional de sancionadores -->
+        <article class="panel">
+          <h3>Concentração regional — Sancionadores (NIP / DIFIS)</h3>
+          <p class="panel-subtitle">
+            Distribuição dos 37 casos por Núcleo Regional. Barras proporcionais ao maior quantitativo (10).
+          </p>
+
+          <div class="region-list" aria-label="Concentração regional dos sancionadores">
+            <div class="bar-row highlight">
+              <span class="bar-label">DF</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:100%"></div>
+              </div>
+              <span class="bar-value"><strong>10</strong> · ≈27%</span>
+            </div>
+
+            <div class="bar-row highlight">
+              <span class="bar-label">PE</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:100%"></div>
+              </div>
+              <span class="bar-value"><strong>10</strong> · ≈27%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">SP</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:70%"></div>
+              </div>
+              <span class="bar-value"><strong>7</strong> · ≈19%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">RP</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:20%"></div>
+              </div>
+              <span class="bar-value"><strong>2</strong> · ≈5%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">PA</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:20%"></div>
+              </div>
+              <span class="bar-value"><strong>2</strong> · ≈5%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">MT</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:20%"></div>
+              </div>
+              <span class="bar-value"><strong>2</strong> · ≈5%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">MG</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:10%"></div>
+              </div>
+              <span class="bar-value"><strong>1</strong> · ≈3%</span>
+            </div>
+
+            <div class="bar-row">
+              <span class="bar-label">RJ</span>
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="--w:10%"></div>
+              </div>
+              <span class="bar-value"><strong>1</strong> · ≈3%</span>
+            </div>
+          </div>
+
+          <div class="callout" aria-label="Destaque de concentração regional">
+            <strong>54%</strong>
+            <span>
+              DF (10) + PE (10) = 20 casos de 37, o que corresponde a aproximadamente 54% dos sancionadores.
+            </span>
+          </div>
+
+          <p class="panel-note">
+            Nota: os percentuais regionais são calculados sobre o total informado de 37 casos.
+            O destaque DF + PE representa 20/37 ≈ 54%, conforme indicado nos dados.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Cartões detalhados -->
+    <section class="section" aria-labelledby="titulo-detalhes">
+      <div class="section-title">
+        <h2 id="titulo-detalhes">Detalhamento por categoria</h2>
+        <span>Conteúdo integral dos destaques</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="detail-card">
+          <div class="detail-head">
+            <h3>Sancionadores (NIP / DIFIS)</h3>
+            <span class="qty-badge" aria-label="Quantidade: 37">37</span>
+          </div>
+          <span class="detail-label">Principais Destaques / Detalhamento</span>
+          <p class="detail-text">
+            Concentração nos Núcleos Regionais: DF (10) e PE (10) somam 54% dos casos.
+            Seguidos por SP (7), RP (2), PA (2), MT (2), MG (1) e RJ (1).
+            Destaque para homologações de pagamento com 40% de desconto (RN 483).
+          </p>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-head">
+            <h3>Ressarcimento ao SUS (DIDES)</h3>
+            <span class="qty-badge" aria-label="Quantidade: 09">09</span>
+          </div>
+          <span class="detail-label">Principais Destaques / Detalhamento</span>
+          <p class="detail-text">
+            Fluxo de cobranças: Impugnações de ABI (ABIs 105, 106 e 107),
+            Decisões de 1ª Instância em fase recursal (ABIs 101 e 102)
+            e 4 guias de recolhimento GRU (ABIs 104, 105, 106 e 107).
+          </p>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-head">
+            <h3>Taxa de Saúde (TPS / DIGES)</h3>
+            <span class="qty-badge" aria-label="Quantidade: 04">04</span>
+          </div>
+          <span class="detail-label">Principais Destaques / Detalhamento</span>
+          <p class="detail-text">
+            Cronograma financeiro: Processo Administrativo nº 33910.004450/2026-13.
+            Abertura do exercício (Aviso 332) e cobranças trimestrais da TPS
+            (Avisos 587, 1008 e 1247).
+          </p>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-head">
+            <h3>Normas e Qualificação</h3>
+            <span class="qty-badge" aria-label="Quantidade: 03">03</span>
+          </div>
+          <span class="detail-label">Principais Destaques / Detalhamento</span>
+          <p class="detail-text">
+            Prudencial e IDSS: 2 ofícios da DIOPE (Ativos Garantidores e Rede Hospitalar Própria
+            para enquadramento) e 1 ofício da DIDES (Pesquisa de Satisfação de Beneficiários -
+            IDSS 2026 / PQO).
+          </p>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-head">
+            <h3>Comunicações Gerais (Protocolo)</h3>
+            <span class="qty-badge" aria-label="Quantidade: 20">20</span>
+          </div>
+          <span class="detail-label">Principais Destaques / Detalhamento</span>
+          <p class="detail-text">
+            Diligências ordinárias: 6 pedidos de vistas/cópias deferidos e 14 notificações
+            técnicas (incluindo dados do PEONA - RN 574, Contratualização - RN 503/512
+            e regularidade de autogestão - RN 137).
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Dashboard executivo gerado em arquivo HTML único, sem dependências externas.
+      Dados consolidados conforme tabela informada. Atualização: <span id="ano"></span>.
+    </footer>
+  </div>
+
+  <script>
+    // Único script: atualiza o ano no rodapé.
+    // Os gráficos são construídos integralmente em CSS puro, sem CDN.
+    document.getElementById("ano").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
